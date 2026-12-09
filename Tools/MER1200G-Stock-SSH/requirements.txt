@@ -1,2 +1,2 @@
-# Tested with the stock SSH algorithm set.
-paramiko==3.5.1
+# Paramiko 5 removed the SHA-1 SSH algorithms required by the stock firmware.
+paramiko<5

@@ -25,10 +25,10 @@
 后续普通升级继续使用 `squashfs-sysupgrade.bin`。
 CI 无需接收新机 MAC、密码或完整备份；新机专属数据只在实际操作的电脑上生成。
 
-电脑需要 Python 3.10 或更新版本，以及安装器使用的依赖：
+电脑需要 Python 3.10 或更新版本。原厂 SSH 需要 SHA-1 协商，Paramiko 5 移除了对应算法。
 
 ```powershell
-python -m pip install paramiko==3.5.1
+python -m pip install "paramiko<5"
 ```
 
 ## 新机准备

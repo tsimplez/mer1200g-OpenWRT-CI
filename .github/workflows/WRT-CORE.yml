@@ -184,10 +184,8 @@ jobs:
         run: |
           cd ./wrt/
 
-          if [[ "$WRT_CONFIG" == MER1200G ]]; then
-            bash "$GITHUB_WORKSPACE/.github/scripts/prepare-mer1200g.sh" theme
-          else
-            $GITHUB_WORKSPACE/Scripts/Packages.sh
+          "$GITHUB_WORKSPACE/Scripts/Packages.sh"
+          if [[ "$WRT_CONFIG" != MER1200G ]]; then
             $GITHUB_WORKSPACE/Scripts/Handles.sh
             $GITHUB_WORKSPACE/.github/scripts/prepare-i2c-tools.sh
           fi
@@ -248,7 +246,7 @@ jobs:
       - name: Upload Build Reports
         if: ${{ !inputs.WRT_TEST && always() }}
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@main
         with:
           name: build-reports-${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{github.run_attempt}}
           path: ./build-reports/
@@ -309,7 +307,7 @@ jobs:
 
       - name: Upload MER1200G Firmware Artifact
         if: ${{ inputs.WRT_CONFIG == 'MER1200G' && !inputs.WRT_TEST }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@main
         with:
           name: firmware-${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{github.run_attempt}}
           path: ./wrt/upload/
@@ -319,7 +317,7 @@ jobs:
 
       - name: Release MER1200G Firmware
         if: ${{ inputs.WRT_CONFIG == 'MER1200G' }}
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@master
         with:
           tag_name: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
           files: ./wrt/upload/*

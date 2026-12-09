@@ -95,8 +95,8 @@ if ($Mode -eq 'Prepare') {
         Move-Item -LiteralPath $taskStatePath -Destination $taskArchive
     }
     $taskPythonCommand = if ([string]::IsNullOrWhiteSpace($PythonExecutable)) { 'python' } else { $PythonExecutable }
-    $taskPython = (& $taskPythonCommand -c "import sys,paramiko; assert paramiko.__version__ == '3.5.1'; print(sys.executable)").Trim()
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $taskPython)) { throw '需要 Python 和 paramiko==3.5.1。' }
+    $taskPython = & $taskPythonCommand -c 'import sys, paramiko; print(sys.executable)'
+    if ($LASTEXITCODE -ne 0 -or -not $taskPython -or -not (Test-Path -LiteralPath $taskPython)) { throw '需要 Python 和 Paramiko。' }
     if (Get-NetFirewallRule -Name $taskRuleName -ErrorAction SilentlyContinue) { throw '同名临时防火墙规则已存在，请先核对。' }
     if (Read-TaskRoutes |
         Where-Object { $_.DestinationPrefix -in $taskRouterRoutes }) {

@@ -173,7 +173,6 @@ def main():
             return
         if args.action in ('check', 'rehearse', 'flash', 'install'):
             import paramiko
-            require(paramiko.__version__ == '3.5.1', 'Install paramiko==3.5.1 before using SSH modes')
         work = open_workdir(args, path, data)
         print('Work directory: ' + str(work), flush=True)
         if args.action in ('prepare', 'restore'):

@@ -41,7 +41,7 @@ def run_main(arguments, *, failure=None, dependency=True, package_error=None):
             app, "controller_action", side_effect=lambda action, *args: stage(action)))
         verify = stack.enter_context(patch.object(
             app, "verify_bundle", side_effect=lambda *args: stage("verify_bundle")))
-        dependency_module = types.SimpleNamespace(__version__="3.5.1") if dependency else None
+        dependency_module = types.ModuleType("paramiko") if dependency else None
         stack.enter_context(patch.dict(sys.modules, {"paramiko": dependency_module}))
         stack.enter_context(patch.object(sys, "argv", ["offline-test.pyz", *arguments]))
         stack.enter_context(contextlib.redirect_stdout(output))
