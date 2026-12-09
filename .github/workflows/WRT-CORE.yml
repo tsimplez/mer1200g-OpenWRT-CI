@@ -46,7 +46,6 @@ on:
         type: boolean
 
 env:
-  GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
   WRT_CONFIG: ${{inputs.WRT_CONFIG}}
   WRT_THEME: ${{inputs.WRT_THEME}}
   WRT_NAME: ${{inputs.WRT_NAME}}
@@ -70,6 +69,8 @@ jobs:
     steps:
       - name: Checkout Projects
         uses: actions/checkout@main
+        with:
+          persist-credentials: false
 
       - name: Initialization Environment
         env:
@@ -125,7 +126,7 @@ jobs:
       - name: Clone Code
         id: clone-code
         run: |
-          git clone --depth=1 --single-branch --branch $WRT_BRANCH $WRT_REPO ./wrt/
+          git clone --depth=1 --single-branch --branch "$WRT_BRANCH" -- "$WRT_REPO" ./wrt/
 
           cd ./wrt/
           WRT_HASH=$(git rev-parse HEAD)
@@ -147,9 +148,8 @@ jobs:
 
       - name: Prepare MER1200G Source
         if: ${{ inputs.WRT_CONFIG == 'MER1200G' }}
-        run: |
-          cd ./wrt/
-          bash "$GITHUB_WORKSPACE/.github/scripts/prepare-mer1200g.sh" source
+        working-directory: ./wrt
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/prepare-mer1200g.sh" source
 
       - name: Restore Build Cache
         id: cache-restore
@@ -181,29 +181,26 @@ jobs:
           ./scripts/feeds install -a
 
       - name: Custom Packages
+        working-directory: ./wrt
         run: |
-          cd ./wrt/
-
           "$GITHUB_WORKSPACE/Scripts/Packages.sh"
           if [[ "$WRT_CONFIG" != MER1200G ]]; then
-            $GITHUB_WORKSPACE/Scripts/Handles.sh
-            $GITHUB_WORKSPACE/.github/scripts/prepare-i2c-tools.sh
+            "$GITHUB_WORKSPACE/Scripts/Handles.sh"
+            "$GITHUB_WORKSPACE/.github/scripts/prepare-i2c-tools.sh"
           fi
 
       - name: Custom Settings
+        working-directory: ./wrt
         run: |
-          cd ./wrt/
-
           if [[ "$WRT_CONFIG" == MER1200G ]]; then
             bash "$GITHUB_WORKSPACE/.github/scripts/prepare-mer1200g.sh" settings
           else
-            if [[ "${WRT_CONFIG,,}" == *"test"* ]]; then
-              cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt >> .config
-            else
-              cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt $GITHUB_WORKSPACE/Config/GENERAL.txt >> .config
+            cat "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" >> .config
+            if [[ "${WRT_CONFIG,,}" != *test* ]]; then
+              cat "$GITHUB_WORKSPACE/Config/GENERAL.txt" >> .config
             fi
-            $GITHUB_WORKSPACE/Scripts/Settings.sh
-            $GITHUB_WORKSPACE/.github/scripts/prepare-build-host.sh
+            "$GITHUB_WORKSPACE/Scripts/Settings.sh"
+            "$GITHUB_WORKSPACE/.github/scripts/prepare-build-host.sh"
           fi
 
           make defconfig -j$(nproc)
@@ -246,7 +243,7 @@ jobs:
       - name: Upload Build Reports
         if: ${{ !inputs.WRT_TEST && always() }}
         continue-on-error: true
-        uses: actions/upload-artifact@main
+        uses: actions/upload-artifact@v7
         with:
           name: build-reports-${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{github.run_attempt}}
           path: ./build-reports/

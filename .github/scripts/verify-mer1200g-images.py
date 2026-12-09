@@ -38,8 +38,10 @@ def inspect(path, ram):
     require(compressed[:5] == bytes.fromhex("6d00008000"), "unexpected LZMA properties")
     expanded_size = struct.unpack_from("<Q", compressed, 5)[0]
     require(0 < expanded_size < 0x2000000, "expanded image overlaps TFTP staging address")
+    # Older liblzma rejects the encoder's end marker with a known length.
+    stream = compressed[:5] + b"\xff" * 8 + compressed[13:]
     decoder = lzma.LZMADecompressor(format=lzma.FORMAT_ALONE)
-    expanded = decoder.decompress(compressed, max_length=0x2000000)
+    expanded = decoder.decompress(stream, max_length=expanded_size + 1)
     require(decoder.eof and not decoder.unused_data and len(expanded) == expanded_size, "invalid LZMA stream/length")
     result = {
         "file": path.name, "sha256": hashlib.sha256(data).hexdigest(), "file_bytes": len(data),
@@ -85,8 +87,9 @@ def main():
     report = {"status": "PASS_STATIC_IMAGES", "persistent": inspect(normal[0], False),
               "ram": inspect(ram[0], True), "required_packages": sorted(required),
               "scope": "image structure and installed packages; not a hardware boot or upgrade test"}
-    args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report, indent=2))
+    report_json = json.dumps(report, indent=2)
+    args.output.write_text(report_json + "\n", encoding="utf-8")
+    print(report_json)
 
 
 if __name__ == "__main__":

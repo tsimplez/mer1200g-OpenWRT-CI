@@ -30,7 +30,7 @@ case "${1:-}" in
       cat "$CI_ROOT/Config/PRIVATE.txt" >> .config
     fi
     if [ -n "${WRT_PACKAGE:-}" ]; then
-      printf '%b\n' "$WRT_PACKAGE" >> .config
+      printf '%s\n' "${WRT_PACKAGE//\\n/$'\n'}" >> .config
     fi
     ;;
   verify-config)

@@ -44,11 +44,7 @@ https://drive.wrt.moe/uboot/mediatek
 
 # 固件简要说明
 
-固件每天早上5点自动编译。
-
-固件信息里的时间为编译开始的时间，方便核对上游源码提交时间。
-
-MEDIATEK系列、QUALCOMMAX系列、ROCKCHIP系列、X86系列。
+在 Actions 手动运行 `MER1200G`、`MTK-ALL` 或 `QCA-ALL` 构建固件。固件信息中的构建时间可用于核对上游源码。
 
 # 目录简要说明
 
@@ -66,9 +62,9 @@ MER1200G 的配置在 `Config/MER1200G.txt`，包含 SSH、中文 LuCI、双频�
 
 该设备不合并面向大容量设备的 `GENERAL.txt`，不运行通用第三方软件大合集或默认IP/无线密码修改。默认LAN地址192.168.1.1，无线沿用源码默认值；需要添加软件可填写PACKAGE，镜像超出可用闪存会停止。PRIVATE.txt仍可作为本地自定义扩展，必需功能和单设备选择会在defconfig后复核。其它平台继续使用原流程。
 
-编译结果从对应Release下载，保留原始镜像名，并附完整配置、manifest、buildinfo、镜像容量报告、源码提交、升级元数据和 `SHA256SUMS`。TEST勾选时只展开配置，不编译固件。该入口为手动触发，不增加每日自动编译；已有Auto-Clean的清理策略保持原样，需要长期保存的固件请另存。
+编译结果保留原始镜像名，可从对应 Release 下载，附有完整配置、manifest、buildinfo、镜像容量报告、源码提交、升级元数据和 `SHA256SUMS`。勾选 `TEST` 时只生成并验证配置。手动运行 `Auto-Clean` 会清理 Release 和工作流运行记录，需要长期保存的固件请另存。
 
-- `stock-ssh-installer.pyz`：电脑端单文件 SSH 首刷包，包含本次固件和安装器。支持匹配已记录原厂版本的 MER1200G Ver1.1，自动保存新机完整备份、绑定新机身份、演练并刷入，无需手工制作 `bundle`。流程见 [SSH 首刷说明](Tools/MER1200G-Stock-SSH/README.md)。新流程已加入离线核验，仍需新机实机验收。
+- `stock-ssh-installer.pyz`：电脑端单文件 SSH 首刷包，包含本次固件和安装器。支持匹配已记录原厂版本的 MER1200G Ver1.1，自动保存新机完整备份、绑定新机身份、演练并刷入，无需手工制作 `bundle`。流程见 [SSH 首刷说明](Tools/MER1200G-Stock-SSH/README.md)。新流程已加入离线核验，仍需新机实机验收
 - `squashfs-sysupgrade.bin`：供**已完成原生分区迁移的MER1200G v1**后续升级使用。原厂及旧V2不能直接使用；本地首次迁移不是普通sysupgrade。
 - `initramfs-kernel.RAM-ONLY.bin`：仅用于U-Boot从内存启动，不能写入闪存。
 - CI通过仅证明编译、必需包、封装、容量和元数据检查通过。实际启动、无线客户端流量、首次迁移及后续升级需实机确认；LED/Reset GPIO尚未实现。

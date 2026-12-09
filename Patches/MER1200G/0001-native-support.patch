@@ -1,6 +1,6 @@
 diff --git a/scripts/mer1200g-image.py b/scripts/mer1200g-image.py
 new file mode 100644
-index 0000000000..5f2642f3db
+index 0000000000..cc4efd383b
 --- /dev/null
 +++ b/scripts/mer1200g-image.py
 @@ -0,0 +1,212 @@
@@ -178,10 +178,10 @@ index 0000000000..5f2642f3db
 +        "lc": 1, "lp": 2, "pb": 2,
 +    }])
 +    require(compressed[:5] == LZMA_PROPERTIES, "unexpected vendor LZMA properties")
-+    # U-Boot's decoder rejects the unknown-length marker used by liblzma.
-+    compressed = compressed[:5] + struct.pack("<Q", len(expanded)) + compressed[13:]
 +    require(lzma.decompress(compressed, format=lzma.FORMAT_ALONE) == expanded,
 +            "LZMA round-trip check failed")
++    # U-Boot's decoder rejects the unknown-length marker used by liblzma.
++    compressed = compressed[:5] + struct.pack("<Q", len(expanded)) + compressed[13:]
 +    # One component, then the terminating zero; the final component is unpadded.
 +    payload = struct.pack(">II", len(compressed), 0) + compressed
 +    header = struct.pack(">7I4B32s", 0x27051956, 0, timestamp, len(payload), LOAD, ENTRY,
