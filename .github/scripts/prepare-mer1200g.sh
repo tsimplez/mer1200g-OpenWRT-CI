@@ -24,6 +24,17 @@ case "${1:-}" in
     printf 'source_commit=%s\npatch_state=%s\n' "$(git rev-parse HEAD)" "$PATCH_STATE" |
       tee "$REPORT_DIR/mer1200g-source.txt"
     ;;
+  feeds)
+    # Kconfig parses installed packages even when .config does not select them.
+    # This board needs neither the video feed's Qt packages nor Airoha PON.
+    FEEDS_CONFIG=feeds.conf
+    if [[ ! -f "$FEEDS_CONFIG" ]]; then
+      FEEDS_CONFIG=feeds.conf.default
+    fi
+    sed -E '/^src-[[:alnum:]_-]+([[:blank:]]+--[^[:blank:]]+)*[[:blank:]]+(video|pon_drivers|pon_userspace)([[:blank:]]|$)/d' \
+      "$FEEDS_CONFIG" > feeds.conf.mer1200g
+    mv -f feeds.conf.mer1200g feeds.conf
+    ;;
   settings)
     cat "$CI_ROOT/Config/MER1200G.txt" > .config
     if [ -f "$CI_ROOT/Config/PRIVATE.txt" ]; then
@@ -38,7 +49,7 @@ case "${1:-}" in
       TARGET_ramips TARGET_ramips_mt7620 TARGET_ramips_mt7620_DEVICE_mercury_mer1200g-v1 \
       TARGET_ROOTFS_INITRAMFS TARGET_ROOTFS_SQUASHFS LUCI_LANG_zh_Hans \
       PACKAGE_luci PACKAGE_luci-theme-vantage PACKAGE_luci-i18n-vantage-theme-zh-cn PACKAGE_luci-i18n-base-zh-cn \
-      PACKAGE_default-settings-chn PACKAGE_dropbear PACKAGE_firewall4 PACKAGE_dnsmasq-full \
+      PACKAGE_dropbear PACKAGE_firewall4 PACKAGE_dnsmasq-full \
       PACKAGE_ppp-mod-pppoe PACKAGE_kmod-mt76x2 PACKAGE_kmod-rt2800-soc PACKAGE_kmod-switch-rtl8367b; do
       grep -Fxq "CONFIG_$symbol=y" .config || {
         echo "Required MER1200G option missing after defconfig: CONFIG_$symbol=y" >&2
@@ -55,5 +66,5 @@ case "${1:-}" in
     fi
     echo 'MER1200G single-device configuration and boot patches verified.'
     ;;
-  *) echo 'Usage: prepare-mer1200g.sh {source|settings|verify-config}' >&2; exit 2 ;;
+  *) echo 'Usage: prepare-mer1200g.sh {source|feeds|settings|verify-config}' >&2; exit 2 ;;
 esac

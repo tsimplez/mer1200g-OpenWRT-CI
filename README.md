@@ -60,6 +60,8 @@ Config——自定义配置
 
 MER1200G 的配置在 `Config/MER1200G.txt`，包含 SSH、中文 LuCI、双频无线、基本路由和 Vantage 主题及其中文翻译。主题通过 `Scripts/Packages.sh` 跟随上游 `main` 分支。
 
+MER1200G 构建跳过 `video`、`pon_drivers` 和 `pon_userspace` 软件源，可选的 `PACKAGE` 参数也无法使用这三个源里的包。中文界面由 LuCI 简体中文语言包提供。时区、NTP 和软件镜像采用所选源码的默认配置。
+
 该设备不合并面向大容量设备的 `GENERAL.txt`，不运行通用第三方软件大合集或默认IP/无线密码修改。默认LAN地址192.168.1.1，无线沿用源码默认值；需要添加软件可填写PACKAGE，镜像超出可用闪存会停止。PRIVATE.txt仍可作为本地自定义扩展，必需功能和单设备选择会在defconfig后复核。其它平台继续使用原流程。
 
 编译结果保留原始镜像名，可从对应 Release 下载，附有完整配置、manifest、buildinfo、镜像容量报告、源码提交、升级元数据和 `SHA256SUMS`。勾选 `TEST` 时只生成并验证配置。手动运行 `Auto-Clean` 会清理 Release 和工作流运行记录，需要长期保存的固件请另存。
